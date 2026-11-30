@@ -100,7 +100,8 @@ export const story = {
         6: 'Ya casi lo acabas',
         7: 'Te amo',
       },
-      memory: { title: 'Sorpresa', text: 'Espero que te haya gustado, lo he hecho con todo el cariño del mundo, te amo mucho mi vida', photo: 'assets/memories/nivel5.jpg' },
+      // Carta larga: cada párrafo va separado por \n y se reparte sola en varias páginas.
+      memory: { title: 'Sorpresa', text: 'Espero que te haya gustado, lo he hecho con todo el cariño del mundo.\nSé que la idea de que vayas a tener 24 regalos estos días no te mola mucho, pero quiero que sepas que todos son regalos que llevo pensando durante mucho tiempo.\nEstos días me has dicho que no ves justo que tú vayas a tener regalos todos los días y yo ninguno, pero verte feliz abriendo cada uno de ellos va a ser el mejor regalo que me vas a poder hacer.\nEspero que te gusten todos y los disfrutes mi vida.\nTe amo mucho', photo: 'assets/memories/nivel5.jpg' },
     },
   ],
 };
