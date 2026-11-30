@@ -29,11 +29,11 @@ export const story = {
       subtitle: 'Donde todo empezó',
       signs: {
         1: 'Empieza el juego',
-        2: 'Espero que no se te haga difícil',
+        2: 'Has recogido todos los corazones?',
         3: 'Oye tú vas al Feliz no? Jajaja',
         4: 'Quién te iba a decir hace 4 años que ese feo sería tu novio',
         5: 'Ten cuidado con los signos matemáticos que te matan',
-        6: 'Has recogido todos los corazones?',
+        6: 'Espero que no se te haga difícil',
         7: 'Al siguiente nivel',
       },
       memory: {
