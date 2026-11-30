@@ -242,6 +242,10 @@ await startLevel(5);
 await page.evaluate(() => window.__maria.app.scene.complete());
 await page.waitForTimeout(1500);
 await page.evaluate(() => window.__maria.input.pressJump());
+// sin haber recogido todos los corazones, la carta del nivel 5 sale igualmente: foto + 2 páginas
+await waitScene('MemoryScene');
+check(true, 'la carta final sale al acabar el nivel 5 sin todos los corazones');
+for (let i = 0; i < 3; i++) { await page.waitForTimeout(1300); await shot(page, `39-carta-${i}`); await page.evaluate(() => window.__maria.input.pressJump()); }
 await waitScene('FinalScene');
 for (const ph of [0, 1, 2]) { await page.waitForTimeout(1300); await shot(page, `4${ph}-final-${ph}`); await page.evaluate(() => window.__maria.input.pressJump()); }
 

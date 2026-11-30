@@ -242,7 +242,7 @@ export class GameScene {
     this.savedHearts = save.addHearts(this.levelNum, ids, this.totalHearts);
     this.allHearts = this.savedHearts.length >= this.totalHearts;
     const d = save.data; d.done[this.levelNum] = true; d.unlocked = Math.max(d.unlocked, this.levelNum + 1);
-    if (this.allHearts) d.memories[this.levelNum] = true;
+    if (this.allHearts || this.levelNum >= 5) d.memories[this.levelNum] = true;   // el recuerdo del 5 no exige todos los corazones
     save.commit();
     this.particles.burstHearts(this.player.cx, this.player.cy, 14, '#ff6f9c');
     this.player.vx = 0;

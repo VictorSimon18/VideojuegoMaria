@@ -43,7 +43,7 @@ const app = {
   levelFinished(scene) {
     const n = scene.levelNum;
     const after = n >= 5 ? () => this.go(new FinalScene(this)) : () => this.openMap(n + 1);
-    if (scene.allHearts) this.go(new MemoryScene(this, n, after)); else after();
+    if (scene.allHearts || n >= 5) this.go(new MemoryScene(this, n, after)); else after();   // la carta final (nivel 5) sale siempre
   },
 };
 

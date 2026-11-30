@@ -51,7 +51,7 @@ Pon las fotos en **`assets/memories/`** con estos nombres exactos:
 assets/memories/nivel1.jpg   nivel2.jpg   nivel3.jpg   nivel4.jpg   nivel5.jpg
 ```
 
-Se recortan al centro en un cuadrado, así que sirve cualquier proporción. Conviene que cada foto pese menos de 300 KB (por ejemplo, 800 px de lado) para que cargue rápido en el móvil. Mientras no existan, el recuerdo muestra un hueco con "Tu foto aquí". El recuerdo se desbloquea al recoger **todos** los corazones de un nivel (se acumulan entre intentos).
+Se recortan al centro en un cuadrado, así que sirve cualquier proporción. Conviene que cada foto pese menos de 300 KB (por ejemplo, 800 px de lado) para que cargue rápido en el móvil. Mientras no existan, el recuerdo muestra un hueco con "Tu foto aquí". El recuerdo se desbloquea al recoger **todos** los corazones de un nivel (se acumulan entre intentos); el del nivel 5, con la carta final, sale siempre al terminarlo.
 
 ### Sprites de los personajes
 
