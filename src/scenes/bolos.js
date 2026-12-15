@@ -5,6 +5,8 @@ import { drawText, drawBox, wrapText, drawLines } from '../ui/text.js';
 import { audio } from '../audio/audio.js';
 import { BOLOS_LEVELS, BOLOS_INTRO } from '../../levels/bolos.js';
 import { FW, FH, R_BALL, makeWorld, launch, step, moving } from '../bolos/fisica.js';
+import { Particles } from '../art/particles.js';
+import { CHAR_SHEET } from '../art/sprites.js';
 import { STEP } from '../engine/constants.js';
 
 // cámara: detrás de la bola, mirando hacia el fondo de la pista
@@ -12,6 +14,7 @@ const VY = 50, FX = 100, CAM_H = 52, CAM_Y = FH + 45;
 // TEMPORAL (pruebas): botón para saltar al desafío 10. Ponlo en false (o borra los bloques marcados) al terminar.
 const BOTON_PRUEBA = true;
 const BOLOS_VIDEO = 'assets/memories/bolos.mp4';
+const FAN_Y = 112;   // a qué distancia de la pista están Víctor y María
 const INTRO_CPS = 28;   // letras por segundo en la introducción
 const MAX_ANG = 75 * Math.PI / 180;
 
@@ -28,6 +31,7 @@ export class BolosScene {
 
   async init() {
     this.app.setControls({ show: false });
+    this.particles = new Particles(); this.fans = [{ who: 'maria', x: -34, face: 1, ph: 0 }, { who: 'victor', x: FW + 34, face: -1, ph: 0.7 }];
     this.loadLevel(this.idx);
     if (this.intro) { this.phase = 'intro'; this.msg = 0; this.it = 0; this.hold = 0; }
     this.ready = true;
@@ -75,7 +79,8 @@ export class BolosScene {
   }
 
   update(dt) {
-    this.t += dt; this.clock += dt;
+    this.t += dt; this.clock += dt; this.winT = (this.winT || 0) + dt; this.particles.update(dt);
+    if (this.phase === 'win' && this.winT > 0.9 && this.winT - dt <= 0.9 + 1e-9) this.cheer();
     if (input.consumePause()) { this.back(); return; }
     if (input.consumeJump()) this.press();
     if (this.phase === 'intro') {
@@ -95,10 +100,14 @@ export class BolosScene {
     }
   }
 
+  cheer() {   // celebración de los dos personajes
+    for (const f of this.fans) { const q = this.proj(f.x, FAN_Y, 30); this.particles.burstHearts(q.x, q.y, 8, '#ff9ac4'); this.particles.sparkle(q.x, q.y, 6); }
+  }
+
   endShot() {
     this.world.pins.forEach((p, i) => { if (p.down) this.standing[i] = false; });
     this.shots--;
-    if (this.standing.every((s) => !s)) { this.phase = 'win'; audio.sfx('heart'); }
+    if (this.standing.every((s) => !s)) { this.phase = 'win'; this.winT = 0; audio.sfx('heart'); this.cheer(); }
     else if (this.shots <= 0) { this.phase = 'lose'; audio.sfx('hurt'); }
     else this.resetShot();
   }
@@ -117,22 +126,14 @@ export class BolosScene {
 
   drawRoom(ctx) {
     const W = view.W, H = view.H, cx = W / 2;
+    ctx.fillStyle = '#1d1026'; ctx.fillRect(0, VY, W, 32);   // pared del fondo (si no, quedan restos de fotogramas anteriores)
     // techo con vigas y tubos de luz
     ctx.fillStyle = '#34344a'; ctx.fillRect(0, 0, W, VY);
     ctx.fillStyle = '#44445e';
     for (let y = 4; y < 44; y += 9) ctx.fillRect(0, y, W, 3);
     ctx.fillStyle = '#2a2a3c'; for (let x = 20; x < W; x += 70) ctx.fillRect(x, 0, 5, VY);
     ctx.fillStyle = '#ffd24a'; ctx.fillRect(cx - 110, 38, 3, 10); ctx.fillRect(cx + 108, 38, 3, 10);
-    // pantallas laterales
     const mon = (x, y, w, h, fill, border) => { ctx.fillStyle = border; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); };
-    mon(cx - 170, 10, 70, 26, '#e8f6ea', '#1d1026');
-    ctx.fillStyle = '#2fa84f'; ctx.fillRect(cx - 170, 10, 28, 26);
-    drawText(ctx, 'BOLOS', cx - 121, 15, { align: 'center', size: 8, color: '#1d1026', shadow: null });
-    for (let k = 0; k < 3; k++) { ctx.fillStyle = '#fff'; ctx.fillRect(cx - 124 + k * 6, 26, 3, 7); ctx.fillStyle = '#d8203a'; ctx.fillRect(cx - 124 + k * 6, 27, 3, 1); }
-    mon(cx + 100, 10, 70, 26, '#f4e9ff', '#1d1026');
-    ctx.fillStyle = '#c93fb0'; ctx.fillRect(cx + 100, 10, 28, 26);
-    disc(ctx, cx + 114, 23, 7, '#a02a8a'); disc(ctx, cx + 112, 21, 3, '#e06ad0');
-    for (let k = 0; k < 3; k++) { ctx.fillStyle = '#fff'; ctx.fillRect(cx + 136 + k * 6, 24, 3, 7); ctx.fillStyle = '#d8203a'; ctx.fillRect(cx + 136 + k * 6, 25, 3, 1); }
     // marcador morado (HUD)
     mon(cx - 84, 3, 168, 41, '#3a0ca8', '#1d1026');
     ctx.fillStyle = '#5a2ad0'; ctx.fillRect(cx - 84, 3, 168, 11);
@@ -254,10 +255,29 @@ export class BolosScene {
     if (shown.length >= full.length && Math.floor(this.t * 2) % 2 === 0) drawText(ctx, 'Toca', px + pw - 8, py + ph - 11, { align: 'right', size: 8, color: '#9af0b0', shadow: null });
   }
 
+  drawFans(ctx) {
+    const sheets = this.app.sheets, { fw, fh, anims } = CHAR_SHEET, win = this.phase === 'win', lose = this.phase === 'lose';
+    for (const f of this.fans) {
+      if (!sheets[f.who]) continue;
+      const per = win ? 0.55 : 1.5, u = ((this.t + f.ph) % per) / (win ? per : 0.65);
+      const air = u < 1 && !lose && this.phase !== 'intro' ? 4 * u * (1 - u) : 0, hop = air * (win ? 20 : 7);
+      const g = this.proj(f.x, FAN_Y, 0), top = this.proj(f.x, FAN_Y, hop), k = g.s * 1.05;
+      const a = air > 0.05 ? anims.jump : anims.idle, fr = a === anims.idle ? Math.floor(this.t * a.fps) % a.n : 0;
+      ctx.fillStyle = 'rgba(40,20,40,0.3)'; ctx.fillRect(Math.round(g.x - 7 * k), Math.round(g.y - 1), Math.round(14 * k), Math.max(1, Math.round(2 * k)));
+      ctx.save(); ctx.imageSmoothingEnabled = false;
+      ctx.translate(Math.round(g.x), Math.round(top.y)); ctx.scale(f.face * k, k);
+      ctx.drawImage(sheets[f.who], fr * fw, a.row * fh, fw, fh, -fw / 2, -fh, fw, fh);
+      ctx.restore();
+    }
+    this.particles.draw(ctx, 0, 0);
+  }
+
   draw(ctx) {
     const W = view.W, H = view.H;
     this.drawRoom(ctx);
     this.drawLane(ctx);
+    if (this.phase === 'angle' || this.phase === 'power') this.drawAim(ctx, this.world.ball);
+    this.drawFans(ctx);
     // objetos ordenados de lejos a cerca
     const items = [];
     this.lv.rects.forEach((r) => items.push({ k: r[1] + r[3] / 2, f: () => this.drawBox(ctx, r) }));
@@ -265,7 +285,6 @@ export class BolosScene {
     const b = this.world.ball;
     items.push({ k: b.y, f: () => this.drawBall(ctx, b) });
     items.sort((a, c) => a.k - c.k).forEach((it) => it.f());
-    if (this.phase === 'angle' || this.phase === 'power') this.drawAim(ctx, b);
     if (this.phase === 'intro') { this.drawIntro(ctx); return; }
 
     // barra de potencia
