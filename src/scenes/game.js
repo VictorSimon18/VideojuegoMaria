@@ -257,7 +257,7 @@ export class GameScene {
 
   pauseButtons() {
     const W = view.W;
-    return [{ id: 'resume', y: 70, label: 'Continuar' }, { id: 'map', y: 96, label: 'Mapa de niveles' }]
+    return [{ id: 'resume', y: 70, label: 'Continuar' }, { id: 'map', y: 96, label: 'Mapa de niveles' }, { id: 'menu', y: 122, label: 'Menú principal' }]
       .map((b) => ({ ...b, x: Math.round(W / 2 - 70), w: 140, h: 22 }));
   }
 
@@ -265,7 +265,9 @@ export class GameScene {
     if (this.paused) {
       for (const b of this.pauseButtons()) {
         if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) {
-          if (b.id === 'resume') this.togglePause(); else { audio.stopMusic(); this.app.openMap(this.levelNum); }
+          if (b.id === 'resume') this.togglePause();
+          else if (b.id === 'menu') { audio.stopMusic(); this.app.go(new this.app.ModeScene(this.app)); }
+          else { audio.stopMusic(); this.app.openMap(this.levelNum); }
         }
       }
       return;

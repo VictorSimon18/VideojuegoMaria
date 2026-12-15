@@ -42,6 +42,7 @@ export class MapScene {
   buttons() {
     const W = view.W, sf = view.safe;
     const b = [{ id: 'char', x: 8 + sf.l, y: 152, w: 86, h: 22 }, { id: 'play', x: Math.round(W / 2 - 36), y: 150, w: 80, h: 24 }];
+    b.push({ id: 'menu', x: 6 + sf.l, y: 5, w: 58, h: 18 });
     if (this.unlocked(this.sel) && save.data.memories[this.sel + 1]) b.push({ id: 'memory', x: W - 92 - sf.r, y: 152, w: 84, h: 22 });
     return b;
   }
@@ -62,6 +63,7 @@ export class MapScene {
     for (const b of this.buttons()) {
       if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) {
         if (b.id === 'play') this.play();
+        else if (b.id === 'menu') { audio.sfx('select'); audio.stopMusic(); this.app.go(new (this.app.ModeScene)(this.app)); }
         else if (b.id === 'char') this.app.go(new (this.app.SelectScene)(this.app));
         else if (b.id === 'memory') { audio.sfx('select'); this.app.go(new (this.app.MemoryScene)(this.app, this.sel + 1, () => this.app.openMap(this.sel + 1))); }
       }
@@ -125,6 +127,7 @@ export class MapScene {
       const hot = b.id === 'play';
       drawBox(ctx, b.x, b.y, b.w, b.h, { fill: hot ? '#c23a6e' : '#3a2350', border: hot ? '#ffb0cc' : '#8a6a9a' });
       if (b.id === 'play') drawText(ctx, this.unlocked(this.sel) ? 'JUGAR' : 'BLOQUEADO', b.x + b.w / 2, b.y + 8, { align: 'center', size: 8 });
+      else if (b.id === 'menu') drawText(ctx, '< Menú', b.x + b.w / 2, b.y + 5, { align: 'center', size: 8 });
       else if (b.id === 'memory') drawText(ctx, 'Recuerdo', b.x + b.w / 2, b.y + 7, { align: 'center', size: 8 });
       else {
         const { fw, fh, anims } = CHAR_SHEET, a = anims.idle;
