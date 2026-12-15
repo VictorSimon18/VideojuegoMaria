@@ -72,6 +72,7 @@ export class BolosScene {
   }
 
   onPointer(x, y) {
+    if (BOTON_PRUEBA && this.phase !== 'intro' && x > view.W - 76 && y > 140 && y < 157) { this.app.go(new this.app.VideoScene(this.app, BOLOS_VIDEO, () => this.app.go(new this.app.ModeScene(this.app)))); return; }   // TEMPORAL
     if (BOTON_PRUEBA && this.phase !== 'intro' && x > view.W - 76 && y > 120 && y < 138) { this.phase = 'angle'; this.loadLevel(9); audio.sfx('select'); return; }   // TEMPORAL
     if (y < 18 && x > view.W - 60) return;      // zona del botón de sonido/pausa
     if (y < 18 && x < 60) { this.back(); return; }
@@ -296,7 +297,7 @@ export class BolosScene {
     ctx.fillRect(bxp, byp + bh - fh, bw, fh);
     ctx.fillStyle = '#38d0ff'; for (let k = 0; k <= 4; k++) ctx.fillRect(bxp + bw + 1, byp + Math.round((bh - 1) * k / 4), 3, 1);
 
-    if (BOTON_PRUEBA && this.phase !== 'intro') { ctx.fillStyle = 'rgba(29,16,38,0.75)'; ctx.fillRect(W - 76, 120, 76, 17); drawText(ctx, 'Ir al 10', W - 6, 125, { align: 'right', size: 8, color: '#ff8a9a', shadow: null }); }   // TEMPORAL
+    if (BOTON_PRUEBA && this.phase !== 'intro') { ctx.fillStyle = 'rgba(29,16,38,0.75)'; ctx.fillRect(W - 76, 120, 76, 17); drawText(ctx, 'Ir al 10', W - 6, 125, { align: 'right', size: 8, color: '#ff8a9a', shadow: null }); ctx.fillStyle = 'rgba(29,16,38,0.75)'; ctx.fillRect(W - 76, 140, 76, 17); drawText(ctx, 'Ver vídeo', W - 6, 145, { align: 'right', size: 8, color: '#ff8a9a', shadow: null }); }   // TEMPORAL
     drawText(ctx, '< Menú', 4, 5, { size: 8, color: '#e8d8f0' });
     const hint = this.phase === 'angle' ? 'Toca para parar la flecha' : this.phase === 'power' ? 'Toca para parar la fuerza' : '';
     if (hint) drawText(ctx, hint, W / 2, H - 11, { align: 'center', size: 8, color: '#fff3e0', shadow: '#3a2a5a' });

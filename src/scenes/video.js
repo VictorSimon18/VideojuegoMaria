@@ -15,16 +15,23 @@ export class VideoScene {
     this.box = box;
     const v = this.video = box.querySelector('video');
     const msg = box.querySelector('.rec-msg'), skip = box.querySelector('.rec-skip');
-    v.addEventListener('ended', () => { this.ended = true; msg.classList.remove('hidden'); skip.classList.add('hidden'); });
-    v.addEventListener('error', () => { this.ended = true; msg.textContent = 'No se pudo cargar el vídeo. Toca para continuar'; msg.classList.remove('hidden'); });
+    const say = (t) => { msg.textContent = t; msg.classList.remove('hidden'); };
+    v.addEventListener('ended', () => { this.ended = true; say('Toca para continuar'); skip.classList.add('hidden'); });
+    v.addEventListener('error', () => { this.ended = true; const c = v.error ? v.error.code : '?'; console.error('Vídeo: error', c, v.currentSrc); say(`No se pudo cargar el vídeo (error ${c}). Toca para continuar`); });
+    v.addEventListener('playing', () => { if (!v.muted) msg.classList.add('hidden'); else say('Toca para activar el sonido'); });
     box.addEventListener('pointerup', (e) => {
       e.preventDefault();
-      if (this.ended || e.target === skip) this.finish();
-      else if (v.paused) v.play().catch(() => {});   // por si el navegador bloqueó el arranque automático
+      if (this.ended || e.target === skip) { this.finish(); return; }
+      if (v.paused) v.play().catch((er) => console.warn('Vídeo: play bloqueado', er));
+      else if (v.muted) { v.muted = false; msg.classList.add('hidden'); }   // si hubo que arrancarlo sin sonido
     });
     v.src = this.src;
     const p = v.play();
-    if (p && p.catch) p.catch(() => { msg.textContent = 'Toca para ver el vídeo'; msg.classList.remove('hidden'); });
+    if (p && p.catch) p.catch((er) => {
+      console.warn('Vídeo: el navegador bloqueó el arranque con sonido', er);
+      v.muted = true;   // plan B: arrancar sin sonido y activarlo con un toque
+      v.play().catch((er2) => { console.warn('Vídeo: tampoco sin sonido', er2); v.muted = false; say('Toca para ver el vídeo'); });
+    });
     this.ready = true;
   }
 
