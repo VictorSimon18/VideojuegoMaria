@@ -1,7 +1,7 @@
 // Minijuego de bolos: 10 desafíos. Pulsa para parar la flecha (dirección) y la barra (potencia).
 import { view } from '../engine/view.js';
 import { input } from '../engine/input.js';
-import { drawText, drawBox, wrapText, drawLines } from '../ui/text.js';
+import { drawText, drawBox, wrapText, setFont } from '../ui/text.js';
 import { audio } from '../audio/audio.js';
 import { BOLOS_LEVELS, BOLOS_INTRO } from '../../levels/bolos.js';
 import { FW, FH, R_BALL, makeWorld, launch, step, moving } from '../bolos/fisica.js';
@@ -302,7 +302,9 @@ export class BolosScene {
     if (hint) drawText(ctx, hint, W / 2, H - 11, { align: 'center', size: 8, color: '#fff3e0', shadow: '#3a2a5a' });
 
     const box = (title, sub, col) => {
-      drawBox(ctx, W / 2 - 86, 84, 172, 50, { fill: '#33203f', border: col });
+      setFont(ctx, 8);
+      const bw = Math.min(W - 8, Math.max(172, Math.ceil(ctx.measureText(sub).width) + 24));   // que el texto siempre quepa
+      drawBox(ctx, Math.round(W / 2 - bw / 2), 84, bw, 50, { fill: '#33203f', border: col });
       drawText(ctx, title, W / 2, 93, { align: 'center', size: 10, color: col });
       drawText(ctx, sub, W / 2, 114, { align: 'center', size: 8, color: '#fff3e0' });
     };
