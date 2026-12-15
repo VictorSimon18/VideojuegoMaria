@@ -15,6 +15,7 @@ await page.waitForFunction(() => window.__maria?.app.scene?.constructor.name ===
 await page.touchscreen.tap(400, 200);
 await page.waitForFunction(() => window.__maria.app.scene?.constructor.name === 'ModeScene');
 await page.waitForTimeout(400);
+await page.screenshot({ path: path.join(out, 'bolos-00-menu.png') });
 await sc(() => window.__maria.app.scene.pick(1));
 await page.waitForFunction(() => window.__maria.app.scene?.constructor.name === 'BolosScene' && window.__maria.app.scene.ready);
 await page.waitForTimeout(2200); await shot('0a-intro-1');

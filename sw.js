@@ -1,7 +1,7 @@
 // Service worker: permite jugar sin conexión y que la app se instale a pantalla completa.
 // Estrategia: se precachea todo el juego; después, "stale-while-revalidate" (se sirve lo guardado y se
 // actualiza en segundo plano). Si cambias archivos, SUBE el número de CACHE_VERSION para limpiar la caché.
-const CACHE_VERSION = 23;
+const CACHE_VERSION = 25;
 const CACHE = `videojuego-maria-v${CACHE_VERSION}`;
 
 const FILES = [
@@ -17,7 +17,7 @@ const FILES = [
   'src/audio/audio.js', 'src/state/save.js',
   'src/entities/player.js', 'src/entities/enemy.js', 'src/entities/gadgets.js',
   'src/ui/text.js', 'src/ui/touch.js',
-  'src/scenes/title.js', 'src/scenes/mode.js', 'src/scenes/bolos.js', 'src/bolos/fisica.js', 'levels/bolos.js', 'src/scenes/select.js', 'src/scenes/map.js', 'src/scenes/game.js',
+  'src/scenes/title.js', 'src/scenes/mode.js', 'src/scenes/video.js', 'assets/menu/principal.jpg', 'assets/menu/bolos.jpg', 'assets/memories/bolos.mp4', 'src/scenes/bolos.js', 'src/bolos/fisica.js', 'levels/bolos.js', 'src/scenes/select.js', 'src/scenes/map.js', 'src/scenes/game.js',
   'src/scenes/memory.js', 'src/scenes/final.js',
   'levels/index.js', 'levels/story.js', 'levels/themes.js', 'levels/chunks.js', 'levels/chunks_themed.js',
   'levels/level1.js', 'levels/level2.js', 'levels/level3.js', 'levels/level4.js', 'levels/level5.js',
@@ -41,6 +41,17 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
+  // el vídeo del recuerdo: Safari lo pide por trozos (Range); se sirven desde la caché si está guardado
+  if (req.headers.has('range') && /\.mp4$/i.test(url.pathname)) {
+    e.respondWith((async () => {
+      const hit = await (await caches.open(CACHE)).match(req.url, { ignoreSearch: true });
+      if (!hit) return fetch(req);
+      const buf = await hit.arrayBuffer(), m = /bytes=(\d*)-(\d*)/.exec(req.headers.get('range')) || [];
+      const start = m[1] ? +m[1] : 0, end = Math.min(m[2] ? +m[2] : buf.byteLength - 1, buf.byteLength - 1);
+      return new Response(buf.slice(start, end + 1), { status: 206, headers: { 'Content-Type': 'video/mp4', 'Content-Range': `bytes ${start}-${end}/${buf.byteLength}`, 'Content-Length': String(end - start + 1), 'Accept-Ranges': 'bytes' } });
+    })());
+    return;
+  }
   // el audio (peticiones Range en Safari) y las canciones propias no pasan por la caché del service worker
   if (req.headers.has('range') || /\/assets\/music\/.+\.(mp3|m4a|aac|ogg|wav)$/i.test(url.pathname)) return;
   e.respondWith(

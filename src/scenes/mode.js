@@ -4,13 +4,15 @@ import { input } from '../engine/input.js';
 import { makeBackground } from '../art/backgrounds.js';
 import { Particles } from '../art/particles.js';
 import { THEMES } from '../../levels/themes.js';
-import { drawText, drawBox, wrapText, drawLines } from '../ui/text.js';
+import { drawText, drawBox } from '../ui/text.js';
 import { audio } from '../audio/audio.js';
 
+// foto: imagen de la tarjeta; fy = punto vertical (0..1) del que centrar el recorte
 const MODES = [
-  { id: 'main', name: 'Juego principal', desc: 'Los 5 niveles' },
-  { id: 'bolos', name: 'Minijuego de bolos', desc: 'A tirar bolos' },
+  { id: 'main', lines: ['Juego principal', 'Los 5 niveles'], foto: 'assets/menu/principal.jpg', fy: 0.4 },
+  { id: 'bolos', lines: ['Minijuego', 'de bolos'], foto: 'assets/menu/bolos.jpg', fy: 0.58 },
 ];
+const loadImg = (src) => new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
 
 export class ModeScene {
   constructor(app) { this.app = app; this.t = 0; this.leaving = 0; this.sel = 0; this.prevL = false; this.prevR = false; }
@@ -19,11 +21,12 @@ export class ModeScene {
     this.bg = makeBackground(THEMES.azara);
     this.particles = new Particles();
     this.app.setControls({ show: false });
+    this.fotos = await Promise.all(MODES.map((m) => loadImg(m.foto)));
   }
 
   card(i) {
-    const w = 140, h = 100, cx = view.W * (i === 0 ? 0.27 : 0.73);
-    return { x: Math.round(cx - w / 2), y: 40, w, h };
+    const w = 140, h = 116, cx = view.W * (i === 0 ? 0.27 : 0.73);
+    return { x: Math.round(cx - w / 2), y: 34, w, h };
   }
 
   pick(i) {
@@ -68,8 +71,16 @@ export class ModeScene {
       const c = this.card(i), sel = this.sel === i;
       const lift = sel ? Math.round(Math.sin(t * 5) * 1.5) - 2 : 0;
       drawBox(ctx, c.x, c.y + lift, c.w, c.h, { fill: sel ? '#5a2f63' : '#33203f', border: sel ? '#ff6f9c' : '#7a5a8a' });
-      drawLines(ctx, wrapText(ctx, m.name, c.w - 14), c.x + c.w / 2, c.y + 22 + lift, { align: 'center', size: 8, color: sel ? '#ffd98a' : '#e8d8f0', gap: 4 });
-      drawText(ctx, m.desc, c.x + c.w / 2, c.y + 66 + lift, { align: 'center', size: 8, color: '#fff3e0' });
+      const px = c.x + 4, py = c.y + 4 + lift, pw = c.w - 8, ph = 76, im = this.fotos[i];
+      ctx.fillStyle = '#1d1026'; ctx.fillRect(px - 1, py - 1, pw + 2, ph + 2);
+      if (im) {   // recorte tipo "cover" centrado en m.fy
+        const k = Math.max(pw / im.width, ph / im.height), sw = pw / k, sh = ph / k;
+        const sy = Math.max(0, Math.min(im.height - sh, im.height * m.fy - sh / 2));
+        if (!sel) ctx.globalAlpha = 0.75;
+        ctx.drawImage(im, (im.width - sw) / 2, sy, sw, sh, px, py, pw, ph);
+        ctx.globalAlpha = 1;
+      }
+      m.lines.forEach((l, k) => drawText(ctx, l, c.x + c.w / 2, c.y + 86 + k * 12 + lift, { align: 'center', size: 8, color: k === 0 ? (sel ? '#ffd98a' : '#e8d8f0') : '#fff3e0' }));
     });
     if (this.leaving) { ctx.globalAlpha = 1 - this.leaving / 0.5; ctx.fillStyle = '#1d1026'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
   }

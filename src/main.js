@@ -11,6 +11,7 @@ import { TitleScene } from './scenes/title.js';
 import { GameScene } from './scenes/game.js';
 import { SelectScene } from './scenes/select.js';
 import { ModeScene } from './scenes/mode.js';
+import { VideoScene } from './scenes/video.js';
 import { BolosScene } from './scenes/bolos.js';
 import { MapScene } from './scenes/map.js';
 import { MemoryScene } from './scenes/memory.js';
@@ -21,7 +22,7 @@ const app = {
   sheets: {},
   scene: null,
   hasVictor: false,
-  SelectScene, MemoryScene, ModeScene,   // referencias para escenas que navegan entre sí
+  SelectScene, MemoryScene, ModeScene, VideoScene,   // referencias para escenas que navegan entre sí
   controls: null,
 
   setControls(c) { this.controls && this.controls.setControls(c); },

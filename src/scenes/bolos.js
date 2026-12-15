@@ -9,6 +9,7 @@ import { STEP } from '../engine/constants.js';
 
 // cámara: detrás de la bola, mirando hacia el fondo de la pista
 const VY = 50, FX = 100, CAM_H = 52, CAM_Y = FH + 45;
+const BOLOS_VIDEO = 'assets/memories/bolos.mp4';
 const INTRO_CPS = 28;   // letras por segundo en la introducción
 const MAX_ANG = 75 * Math.PI / 180;
 
@@ -58,7 +59,8 @@ export class BolosScene {
     else if (this.phase === 'power') {
       this.phase = 'roll'; this.rollT = 0; audio.sfx('jump'); launch(this.world, this.ang, this.pow);
     } else if (this.phase === 'win') {
-      if (this.idx + 1 < BOLOS_LEVELS.length) { this.loadLevel(this.idx + 1); audio.sfx('select'); } else this.phase = 'end';
+      if (this.idx + 1 < BOLOS_LEVELS.length) { this.loadLevel(this.idx + 1); audio.sfx('select'); }
+      else this.app.go(new this.app.VideoScene(this.app, BOLOS_VIDEO, () => this.app.go(new this.app.ModeScene(this.app))));
     } else if (this.phase === 'lose') { this.loadLevel(this.idx); audio.sfx('select'); }
     else if (this.phase === 'end') this.back();
   }
@@ -282,7 +284,7 @@ export class BolosScene {
       drawText(ctx, sub, W / 2, 114, { align: 'center', size: 8, color: '#fff3e0' });
     };
     if (this.fade > 0) { ctx.globalAlpha = Math.min(1, this.fade); ctx.fillStyle = '#1d1026'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
-    if (this.phase === 'win') box('¡Pleno!', this.idx + 1 < BOLOS_LEVELS.length ? 'Toca para seguir' : 'Toca para terminar', '#ffd98a');
+    if (this.phase === 'win') box('¡Pleno!', this.idx + 1 < BOLOS_LEVELS.length ? 'Toca para seguir' : 'Toca para ver tu recuerdo', '#ffd98a');
     if (this.phase === 'lose') box('Sin tiros', 'Toca para repetir', '#ff8a9a');
     if (this.phase === 'end') box('¡Las 10 superadas!', 'Toca para volver', '#ffd98a');
   }
