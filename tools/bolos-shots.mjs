@@ -1,0 +1,40 @@
+// Capturas del minijuego de bolos en tests/out/bolos-*.png (iPhone 14 horizontal).
+import { webkit, devices } from 'playwright';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { startServer } from '../tests/serve.mjs';
+const out = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'tests', 'out');
+const { server, port } = await startServer(0);
+const browser = await webkit.launch();
+const page = await (await browser.newContext({ ...devices['iPhone 14 landscape'] })).newPage();
+const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
+const shot = (n) => page.screenshot({ path: path.join(out, 'bolos-' + n + '.png') });
+const sc = (fn, arg) => page.evaluate(fn, arg);
+await page.goto(`http://127.0.0.1:${port}/`);
+await page.waitForFunction(() => window.__maria?.app.scene?.constructor.name === 'TitleScene');
+await page.touchscreen.tap(400, 200);
+await page.waitForFunction(() => window.__maria.app.scene?.constructor.name === 'ModeScene');
+await page.waitForTimeout(400);
+await sc(() => window.__maria.app.scene.pick(1));
+await page.waitForFunction(() => window.__maria.app.scene?.constructor.name === 'BolosScene' && window.__maria.app.scene.ready);
+await page.waitForTimeout(2200); await shot('0a-intro-1');
+await sc(() => { const s = window.__maria.app.scene; s.msg = 4; s.it = 0; s.hold = 0; });
+await page.waitForTimeout(4200); await shot('0b-intro-5');
+await sc(() => { const s = window.__maria.app.scene; while (s.phase === 'intro') s.nextMsg(); });
+await page.waitForTimeout(600);
+await sc(() => { const s = window.__maria.app.scene; s.clock = 0.9; });
+await page.waitForTimeout(100); await shot('1-direccion');
+await sc(() => window.__maria.app.scene.press());
+await page.waitForTimeout(550); await shot('2-fuerza');
+await sc(() => { const s = window.__maria.app.scene; s.pow = 0.8; s.press(); });
+await page.waitForTimeout(450); await shot('3-bola-rodando');
+await page.waitForFunction(() => ['win', 'angle', 'lose'].includes(window.__maria.app.scene.phase), null, { timeout: 15000 });
+await page.waitForTimeout(300); await shot('4-tras-el-tiro');
+for (const [n, i] of [['5-desafio-3', 2], ['6-desafio-6', 5], ['7-desafio-10', 9]]) {
+  await sc((i) => window.__maria.app.scene.loadLevel(i), i);
+  await page.waitForTimeout(250); await shot(n);
+}
+await sc(() => { const s = window.__maria.app.scene; s.loadLevel(0); s.phase = 'win'; });
+await page.waitForTimeout(250); await shot('8-pleno');
+console.log('errores:', errs.length ? errs : 'ninguno');
+await browser.close(); server.close();

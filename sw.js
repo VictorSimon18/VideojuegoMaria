@@ -1,7 +1,7 @@
 // Service worker: permite jugar sin conexión y que la app se instale a pantalla completa.
 // Estrategia: se precachea todo el juego; después, "stale-while-revalidate" (se sirve lo guardado y se
 // actualiza en segundo plano). Si cambias archivos, SUBE el número de CACHE_VERSION para limpiar la caché.
-const CACHE_VERSION = 22;
+const CACHE_VERSION = 23;
 const CACHE = `videojuego-maria-v${CACHE_VERSION}`;
 
 const FILES = [
@@ -17,7 +17,7 @@ const FILES = [
   'src/audio/audio.js', 'src/state/save.js',
   'src/entities/player.js', 'src/entities/enemy.js', 'src/entities/gadgets.js',
   'src/ui/text.js', 'src/ui/touch.js',
-  'src/scenes/title.js', 'src/scenes/mode.js', 'src/scenes/bolos.js', 'src/scenes/select.js', 'src/scenes/map.js', 'src/scenes/game.js',
+  'src/scenes/title.js', 'src/scenes/mode.js', 'src/scenes/bolos.js', 'src/bolos/fisica.js', 'levels/bolos.js', 'src/scenes/select.js', 'src/scenes/map.js', 'src/scenes/game.js',
   'src/scenes/memory.js', 'src/scenes/final.js',
   'levels/index.js', 'levels/story.js', 'levels/themes.js', 'levels/chunks.js', 'levels/chunks_themed.js',
   'levels/level1.js', 'levels/level2.js', 'levels/level3.js', 'levels/level4.js', 'levels/level5.js',
