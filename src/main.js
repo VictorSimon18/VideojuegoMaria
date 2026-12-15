@@ -10,6 +10,8 @@ import { story } from '../levels/story.js';
 import { TitleScene } from './scenes/title.js';
 import { GameScene } from './scenes/game.js';
 import { SelectScene } from './scenes/select.js';
+import { ModeScene } from './scenes/mode.js';
+import { BolosScene } from './scenes/bolos.js';
 import { MapScene } from './scenes/map.js';
 import { MemoryScene } from './scenes/memory.js';
 import { FinalScene } from './scenes/final.js';
@@ -19,7 +21,7 @@ const app = {
   sheets: {},
   scene: null,
   hasVictor: false,
-  SelectScene, MemoryScene,   // referencias para escenas que navegan entre sí
+  SelectScene, MemoryScene, ModeScene,   // referencias para escenas que navegan entre sí
   controls: null,
 
   setControls(c) { this.controls && this.controls.setControls(c); },
@@ -33,7 +35,9 @@ const app = {
     this.fade = 1;   // fundido de entrada
   },
 
-  afterTitle() { this.go(new SelectScene(this)); },
+  afterTitle() { this.go(new ModeScene(this)); },
+
+  openBolos() { this.go(new BolosScene(this)); },
 
   startLevel(n, charId) { save.data.character = charId; save.commit(); this.go(new GameScene(this, n, charId)); },
 
